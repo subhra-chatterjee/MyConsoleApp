@@ -1,0 +1,11 @@
+services:
+  tokenizer-api:
+    build: .
+    image: myconsoleapp:latest
+    container_name: tokenizer-api
+    ports:
+      - "5000:8080"
+    environment:
+      # Set to Development to enable Swagger UI at http://localhost:5000/swagger
+      - ASPNETCORE_ENVIRONMENT=Production
+    restart: unless-stopped
