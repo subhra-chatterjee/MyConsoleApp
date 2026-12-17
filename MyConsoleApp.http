@@ -1,0 +1,16 @@
+@baseUrl = http://localhost:5000
+
+### Tokenizer info
+GET {{baseUrl}}/api/tokenizer
+
+### Tokenize a prompt
+POST {{baseUrl}}/api/tokenizer/tokenize
+Content-Type: application/json
+
+{ "text": "Counting tokens helps developers keep prompts small." }
+
+### Decode token ids
+POST {{baseUrl}}/api/tokenizer/decode
+Content-Type: application/json
+
+{ "ids": [84, 111, 107] }
