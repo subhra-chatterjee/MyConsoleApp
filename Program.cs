@@ -17,6 +17,15 @@ builder.Services.AddSingleton(_ =>
     return tokenizer;
 });
 
+// CORS: let the Angular front end (token-calculator) call this API from the browser.
+// Origins come from "Cors:AllowedOrigins" in appsettings.json.
+const string FrontendCors = "frontend";
+string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                          ?? ["http://localhost:4200"];
+builder.Services.AddCors(options =>
+    options.AddPolicy(FrontendCors, policy =>
+        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+
 // Swagger: OpenAPI document + interactive UI
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -28,6 +37,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();    // /swagger/v1/swagger.json
     app.UseSwaggerUI();  // /swagger
 }
+
+app.UseCors(FrontendCors);
 
 app.MapTokenizerEndpoints();
 
