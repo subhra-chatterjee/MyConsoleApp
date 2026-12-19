@@ -1,21 +1,16 @@
-﻿// A tiny Byte Pair Encoding (BPE) tokenizer + token counter, exposed as a Web API.
-// Same idea that GPT-style tokenizers use, just small and readable.
+﻿// A token counter exposed as a Web API, using the real GPT-4o tokenizer (o200k_base).
+// Tokenizer/SimpleBpeTokenizer.cs is a small, readable BPE version kept for learning; it is not used here.
 //
 // Run:  dotnet run   -> then open http://localhost:5000/swagger (or use MyConsoleApp.http)
 
+using Microsoft.ML.Tokenizers;
 using MyConsoleApp.Api;
-using MyConsoleApp.Tokenizer;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Train the tokenizer once at startup and share it. After training it is only read,
-// so it is safe to use from concurrent requests.
-builder.Services.AddSingleton(_ =>
-{
-    var tokenizer = new SimpleBpeTokenizer();
-    tokenizer.Train(DefaultCorpus.Load(), vocabSize: 400);
-    return tokenizer;
-});
+// Load the tokenizer once at startup and share it between requests.
+// The vocabulary ships in a NuGet package, so nothing is downloaded at runtime.
+builder.Services.AddSingleton(TiktokenTokenizer.CreateForEncoding(TokenizerEndpoints.EncodingName));
 
 // CORS: let the Angular front end (token-calculator) call this API from the browser.
 // Origins come from "Cors:AllowedOrigins" in appsettings.json.
